@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>희석배수 계산기</title>
+<style>
+:root{--bg:#e9f0ef;--card:#ffffff;--ink:#14272b;--mute:#5a6e72;--line:#cbd9d7;--acc:#0b6e6e;--res:#12353a;--resInk:#e9f6f4;--resMute:#9fc3c0;--warn:#ffd98a;--field:#f4f8f7;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1c;--card:#16282b;--ink:#e5f0ef;--mute:#8fa8aa;--line:#2a4144;--acc:#5cc7c0;--res:#0a3a3a;--resInk:#eafaf8;--resMute:#8fcfc9;--warn:#ffd98a;--field:#0f1e20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a1c;--card:#16282b;--ink:#e5f0ef;--mute:#8fa8aa;--line:#2a4144;--acc:#5cc7c0;--res:#0a3a3a;--resInk:#eafaf8;--resMute:#8fcfc9;--warn:#ffd98a;--field:#0f1e20;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.01em}
+.sub{margin:0 0 18px;color:var(--mute);font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.inp{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.inp:focus-within{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}
+.inp input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:20px;font-weight:600;padding:12px 0;outline:none}
+.unit{color:var(--mute);font-size:14px}
+.hint{font-size:12px;color:var(--mute);margin:4px 0 0}
+.step{display:grid;grid-template-columns:84px 1fr 36px;gap:6px 8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0;padding-top:0}
+.step .inp{padding:0 10px}
+.step .inp input{font-size:18px;padding:9px 0}
+.step .m{border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:14px;border-radius:10px;padding:11px 10px;min-width:0}
+.step .m:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+.x{border:0;background:transparent;color:var(--mute);font-size:22px;border-radius:8px;height:36px;cursor:pointer}
+.x:focus-visible,.add:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.c{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.c b{color:var(--ink);font-size:15px}
+.add{margin-top:8px;width:100%;border:1px dashed var(--acc);background:transparent;color:var(--acc);font:inherit;font-weight:600;border-radius:10px;padding:11px;cursor:pointer}
+.res{background:var(--res);color:var(--resInk);border-radius:16px;padding:18px 16px;margin-bottom:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair small{display:block;color:var(--resMute);font-size:13px}
+.big{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.02em;word-break:break-all}
+.big i{font-style:normal;font-size:14px;font-weight:500;color:var(--resMute);margin-left:3px}
+.rows{margin-top:14px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px;font-size:14px}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.rows span:first-child{color:var(--resMute)}
+.note{font-size:12px;color:var(--mute);margin:0 4px}
+@media (prefers-reduced-motion:no-preference){.inp,.step .m{transition:border-color .15s}}
+.st{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.st:first-child{border-top:0;padding-top:0}
+.fac{min-width:68px;font-size:26px;font-weight:700;color:var(--acc);line-height:1.1}
+.fac small{font-size:14px;font-weight:500;margin-left:2px}
+.inf{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
+.inf b{color:var(--ink);font-size:15px}
+.std{margin-top:14px;border-top:1px solid rgba(255,255,255,.18);padding-top:8px;font-size:14px}
+.std div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.std span{color:var(--resMute)}
+.std b{font-weight:600}
+.btns{display:flex;gap:8px;margin-top:8px}
+.btns .add{margin-top:0;width:auto;flex:1;font-size:14px;padding:10px 6px}
+.memo{font-size:14px;color:var(--ink);min-width:0}
+.fv{flex:1;font-size:18px;font-weight:600;padding:9px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>희석배수 계산기</h1>
+  <p class="sub">표준품 stock에서 STD 6까지 희석했을 때 농도를 계산해요.</p>
+
+  <section>
+    <h2>입력</h2>
+    <div class="field">
+      <label for="stock">표준품 stock 농도</label>
+      <div class="inp"><input id="stock" type="number" inputmode="decimal" step="any" value="195.2307"><span class="unit">ppm</span></div>
+    </div>
+    <div class="field">
+      <label for="det">기기 검출 농도</label>
+      <div class="inp"><input id="det" type="number" inputmode="decimal" step="any" value="12"><span class="unit">ppb</span></div>
+      <p class="hint">기기 검출값이 STD 커브 중간쯤(STD 3~4)에 오도록, STD 6 = 기기 검출 농도 × 2<sup>3</sup></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>희석 방법</h2>
+    <div id="steps"></div>
+    <div class="step" id="fixed"><div class="inp"><span class="fv">10</span><span class="unit">배</span></div><div class="memo">10 µL + 90 µL (in insert vial)</div><span></span><div class="c"></div></div>
+    <p class="hint" id="msg"></p>
+    <div class="btns"><button class="add" id="add" type="button">+ 단계 추가</button><button class="add" id="reset" type="button">자동 계산으로 되돌리기</button></div>
+  </section>
+
+  <div class="res" aria-live="polite">
+    <div class="pair">
+      <div><small>원하는 STD 6</small><div class="big"><span id="target">–</span><i>ppb</i></div></div>
+      <div><small>희석 계산한 값</small><div class="big"><span id="calc">–</span><i>ppb</i></div></div>
+    </div>
+    <div class="std" id="std"></div>
+    <div class="rows">
+      <div><span>총 희석배수</span><span id="total">–</span></div>
+    </div>
+  </div>
+  <p class="note">단위는 ppm → ppb(×1000)로 자동 환산해서 계산해요.</p>
+</main>
+
+<script>
+var stepsEl=document.getElementById('steps'),msg=document.getElementById('msg');
+var DEF='입력한 농도에 맞춰 자동으로 정해져요. 마지막 10배 단계(insert vial)는 고정이고, 나머지 숫자는 눌러서 직접 고칠 수 있어요.';
+var PIP={20:'50 µL + 950 µL',10:'100 µL + 900 µL',5:'100 µL + 400 µL',2:'100 µL + 100 µL',50:'20 µL + 980 µL'};
+function num(v){var x=parseFloat(v);return isFinite(x)?x:NaN}
+function fmt(x){return isFinite(x)?x.toLocaleString('ko-KR',{maximumFractionDigits:5}):'–'}
+function full(x){return isFinite(x)?parseFloat(x.toPrecision(12)).toLocaleString('ko-KR',{maximumFractionDigits:12}):'–'}
+function fix4(x){return x.toLocaleString('ko-KR',{minimumFractionDigits:4,maximumFractionDigits:4})}
+function conc(ppb){return ppb>=1000?fmt(ppb/1000)+' ppm':fmt(ppb)+' ppb'}
+function snap(x){
+  var p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p,c=[1,2,5,10],b=c[0];
+  for(var i=1;i<c.length;i++){if(Math.abs(Math.log(m/c[i]))<Math.abs(Math.log(m/b)))b=c[i]}
+  return b*p;
+}
+function plan(ideal){
+  var rem=ideal/10,tens=0,s=[];
+  while(snap(rem)>50){rem/=10;tens++}
+  var first=snap(rem);
+  if(first>1)s.push(first);
+  for(var i=0;i<tens;i++)s.push(10);
+  return s;
+}
+function setRes(t,c,n,v){
+  document.getElementById('target').textContent=t;
+  document.getElementById('calc').textContent=c;
+  document.getElementById('total').textContent=n;
+  var h='';
+  if(v>0){for(var i=6;i>=1;i--)h+='<div><span>STD '+i+'</span><b>'+(i===6?full(v):fix4(v/Math.pow(2,6-i)))+' ppb</b></div>'}
+  document.getElementById('std').innerHTML=h;
+}
+function addRow(f){
+  var d=document.createElement('div');d.className='step';
+  d.innerHTML='<div class="inp"><input class="f" type="number" inputmode="decimal" step="any" min="0" aria-label="희석배수"><span class="unit">배</span></div>'+
+  '<div class="memo"></div><button class="x" type="button" aria-label="이 단계 삭제">×</button><div class="c"></div>';
+  d.querySelector('.f').value=f;
+  d.querySelector('.x').onclick=function(){d.remove();recompute()};
+  stepsEl.appendChild(d);
+}
+function inputs(){return{stock:num(document.getElementById('stock').value),det:num(document.getElementById('det').value)}}
+function autoPlan(){
+  var i=inputs();stepsEl.innerHTML='';
+  if(!(i.stock>0&&i.det>0)){msg.textContent='stock 농도와 기기 검출 농도를 입력해 주세요.';return}
+  var ideal=i.stock*1000/(i.det*8);
+  if(ideal<1.5){msg.textContent='stock 농도가 STD 6 값과 비슷하거나 낮아요. 희석 단계를 확인해 주세요.';return}
+  msg.textContent=DEF;
+  plan(ideal).forEach(addRow);
+}
+function recompute(){
+  var i=inputs(),cum=1,ok=i.stock>0&&i.det>0,rows=stepsEl.children;
+  for(var r=0;r<rows.length;r++){
+    var f=num(rows[r].querySelector('.f').value),c=rows[r].querySelector('.c');
+    rows[r].querySelector('.memo').textContent=PIP[f]||'';
+    if(!(f>0)){ok=false;c.textContent='희석배수를 입력해 주세요';continue}
+    cum*=f;
+    c.innerHTML=i.stock>0?'희석 후 <b>'+conc(i.stock*1000/cum)+'</b>':'';
+  }
+  cum*=10;
+  document.querySelector('#fixed .c').innerHTML=i.stock>0?'희석 후 <b>'+conc(i.stock*1000/cum)+'</b>':'';
+  var v=i.stock*1000/cum;
+  setRes(fmt(i.det*8),ok?full(v):'–',ok?fmt(cum)+'배':'–',ok?v:NaN);
+}
+document.addEventListener('input',function(e){
+  if(e.target.id==='stock'||e.target.id==='det')autoPlan();
+  recompute();
+});
+document.getElementById('add').onclick=function(){addRow(10);recompute()};
+document.getElementById('reset').onclick=function(){autoPlan();recompute()};
+autoPlan();recompute();
+</script>
+</body>
+</html>
